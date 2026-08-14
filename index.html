@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlasa — AI agent iqtisodiyoti uchun moliyaviy infratuzilma</title>
+  <style>
+    :root {
+      --bg: #14163A;
+      --bg-elev: #1C1F4A;
+      --bg-card: #22255A;
+      --line: rgba(199, 201, 238, 0.14);
+      --violet: #6C5CE7;
+      --violet-soft: rgba(108, 92, 231, 0.18);
+      --text: #EEF0FB;
+      --muted: #C7C9EE;
+      --ok: #3DDC97;
+      --warn: #F6C945;
+      --err: #FF6B8A;
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --sans: Arial, Helvetica, sans-serif;
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(8, 10, 40, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(20, 22, 58, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    nav .wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; gap: 16px;
+    }
+    .logo {
+      font-family: var(--serif); font-size: 22px; letter-spacing: 0.12em; font-weight: 700;
+    }
+    nav .links { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 13px; }
+    nav .links a:hover { color: var(--text); }
+    .live {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--bg-elev); font-size: 11px; letter-spacing: 0.08em;
+    }
+    .live i {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 0 4px rgba(61, 220, 151, 0.16);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    .lang {
+      display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
+    }
+    .lang button {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .lang button.on { background: var(--violet); color: #fff; }
+
+    .hero { padding: 64px 0 28px; }
+    .hero h1 {
+      font-family: var(--serif); font-size: clamp(36px, 5vw, 58px);
+      line-height: 1.12; max-width: 900px; font-weight: 700;
+    }
+    .hero .lead {
+      margin-top: 18px; color: var(--muted); font-size: 18px; max-width: 640px;
+    }
+    .hero-cta { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin: 40px 0 8px;
+    }
+    .kpi {
+      background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px 16px;
+    }
+    .kpi b { display: block; font-size: 26px; letter-spacing: -0.03em; }
+    .kpi span { color: var(--muted); font-size: 12px; }
+
+    section { padding: 28px 0; }
+    .sec-title {
+      font-family: var(--serif); font-size: 28px; margin-bottom: 8px;
+    }
+    .sec-sub { color: var(--muted); margin-bottom: 20px; max-width: 640px; }
+
+    .cards-3, .cards-2 { display: grid; gap: 14px; }
+    .cards-3 { grid-template-columns: repeat(3, 1fr); }
+    .cards-2 { grid-template-columns: 1fr 1fr; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+    }
+    .icon {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--violet-soft); color: var(--violet); margin-bottom: 14px;
+    }
+    .icon svg { width: 22px; height: 22px; }
+    .card h3 { font-family: var(--serif); font-size: 20px; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 14px; }
+
+    .demo-grid {
+      display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start;
+    }
+    .agent-head { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+    .agent-head h2 { font-family: var(--serif); font-size: 22px; }
+    .addr { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .verified {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(61, 220, 151, 0.12); color: var(--ok);
+      font-size: 12px; font-weight: 700;
+    }
+    .balance { border-top: 1px solid var(--line); padding-top: 16px; margin-bottom: 16px; }
+    .balance span { color: var(--muted); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .balance strong { display: block; font-size: 32px; margin-top: 4px; }
+    .balance strong em { font-style: normal; color: var(--muted); font-size: 15px; margin-left: 6px; }
+    .balance.flash strong { color: var(--ok); }
+
+    button.btn, a.btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 0; cursor: pointer; font-family: var(--sans); font-weight: 700;
+      border-radius: 12px; padding: 12px 16px; font-size: 14px;
+      transition: opacity .15s ease, transform .15s ease, background .15s ease;
+    }
+    button.btn:active, a.btn:active { transform: translateY(1px); }
+    button.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--violet); color: #fff; width: 100%; }
+    .btn-ghost {
+      background: transparent; color: var(--muted); border: 1px solid var(--line); width: 100%;
+    }
+    .actions { display: flex; flex-direction: column; gap: 8px; }
+
+    .spent { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    .role-tag { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr 24px 1fr 24px 1fr;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+    .actor {
+      text-align: center;
+      padding: 14px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.45;
+      transition: opacity 0.3s ease, border-color 0.3s ease;
+    }
+    .actor b { display: block; font-family: var(--serif); font-size: 16px; color: var(--text); margin-bottom: 4px; }
+    .actor.on { opacity: 1; border-color: var(--violet); }
+    .actor.ok { opacity: 1; border-color: rgba(61, 220, 151, 0.55); }
+    .actor.bad { opacity: 1; border-color: rgba(255, 107, 138, 0.55); }
+    .arr { display: grid; place-items: center; color: var(--muted); opacity: 0.3; font-size: 18px; }
+    .arr.on { opacity: 1; color: var(--violet); }
+    .now {
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.3;
+      margin-bottom: 16px;
+      min-height: 58px;
+    }
+    .vsteps { display: flex; flex-direction: column; gap: 8px; }
+    .vstep {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      opacity: 0.38;
+      transition: opacity 0.3s ease, border-color 0.3s ease;
+    }
+    .vstep.on, .vstep.done { opacity: 1; }
+    .vstep.on { border-color: rgba(108, 92, 231, 0.5); }
+    .vstep .n {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--violet-soft); color: var(--violet); font-weight: 700; font-size: 13px;
+    }
+    .vstep.done .n { background: rgba(61, 220, 151, 0.14); color: var(--ok); }
+    .vstep.bad .n { background: rgba(255, 107, 138, 0.14); color: var(--err); }
+    .vstep.bad { opacity: 1; border-color: rgba(255, 107, 138, 0.45); }
+    .result-box, .fail-box {
+      margin-top: 14px; padding: 16px; border-radius: 14px; display: none;
+    }
+    .result-box {
+      border: 1px solid rgba(61, 220, 151, 0.35);
+      background: rgba(61, 220, 151, 0.08);
+    }
+    .fail-box {
+      border: 1px solid rgba(255, 107, 138, 0.4);
+      background: rgba(255, 107, 138, 0.08);
+    }
+    .result-box.show, .fail-box.show { display: block; animation: fade 0.4s ease; }
+    .result-box .big, .fail-box .big { font-family: var(--serif); font-size: 26px; margin-top: 4px; }
+    .tiny { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+      color: var(--muted); background: rgba(199,201,238,.08); white-space: nowrap;
+    }
+    .pill.wait { color: var(--warn); background: rgba(246,201,69,.12); }
+    .pill.pay { color: var(--violet); background: var(--violet-soft); }
+    .pill.ok { color: var(--ok); background: rgba(61,220,151,.12); }
+    .pill.err { color: var(--err); background: rgba(255,107,138,.12); }
+
+    .response {
+      margin-top: 14px; border-radius: 14px; border: 1px solid var(--line);
+      background: #16183F; padding: 14px 16px; display: none;
+    }
+    .response.show { display: block; animation: fade .4s ease; }
+    .response .label { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+    pre { font-family: Consolas, "Courier New", monospace; font-size: 13px; color: #D7DAF8; white-space: pre-wrap; }
+
+    .tx {
+      display: grid; grid-template-columns: 120px 1fr 120px 90px; gap: 10px; align-items: center;
+      padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--bg-card); margin-bottom: 8px; animation: fade .35s ease;
+    }
+    .tx .who { color: var(--muted); font-size: 14px; }
+    .tx .amt { text-align: right; font-weight: 700; }
+    .ledger-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+
+    .team { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .avatar {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: grid; place-items: center; font-family: var(--serif);
+      background: var(--violet-soft); color: var(--violet); font-size: 18px; font-weight: 700;
+    }
+    .person { display: flex; gap: 14px; align-items: center; }
+    .person h3 { font-family: var(--serif); font-size: 20px; }
+    .person p { color: var(--muted); font-size: 14px; }
+
+    footer {
+      margin: 36px 0 48px; padding-top: 22px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      color: var(--muted); font-size: 13px;
+    }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.45} }
+    @keyframes fade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+      @media (max-width: 900px) {
+      .kpis, .cards-3, .cards-2, .demo-grid, .team { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: 1fr; }
+      .arr { transform: rotate(90deg); }
+      nav .hide { display: none; }
+      .tx { grid-template-columns: 1fr 1fr; }
+      .tx .amt { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <div class="logo">ATLASA</div>
+      <div class="links">
+        <a class="hide" href="#muammo" data-i="navProblem">Muammo</a>
+        <a class="hide" href="#demo" data-i="navDemo">Jonli demo</a>
+        <a class="hide" href="#qanday" data-i="navHow">Qanday ishlaydi</a>
+        <div class="live"><i></i> <span data-i="live">JONLI DEMO</span></div>
+        <div class="lang">
+          <button id="btnUz" class="on" type="button">UZ</button>
+          <button id="btnEn" type="button">EN</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="hero">
+      <h1 data-i="heroTitle">AI agentlar o‘z-o‘zidan to‘lov qila oladigan moliyaviy infratuzilma.</h1>
+      <p class="lead" data-i="heroLead">Atlasa agentlarga identifikatsiya va barqarorcoin mikroto‘lov beradi — API, ma’lumot va xizmatlar uchun inson aralashuvisiz, soniyada.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#demo" style="width:auto" data-i="ctaDemo">60 soniyalik demoni ko‘rish</a>
+        <a class="btn btn-ghost" href="#qanday" style="width:auto" data-i="ctaHow">MVP qanday ishlaydi</a>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b>$0.002</b><span data-i="kpi1">Minimal to‘lov</span></div>
+        <div class="kpi"><b>&lt; 1s</b><span data-i="kpi2">Hisob-kitob vaqti</span></div>
+        <div class="kpi"><b>$5.00</b><span data-i="kpi3">Kunlik limit (demo)</span></div>
+        <div class="kpi"><b>USDC</b><span data-i="kpi4">Hisob valyutasi</span></div>
+      </div>
+    </header>
+
+    <section id="muammo">
+      <h2 class="sec-title" data-i="probTitle">Nima uchun hozir?</h2>
+      <p class="sec-sub" data-i="probSub">Agentlar allaqachon API chaqiradi. Ular hali ham to‘lov qila olmaydi — karta, login va inson tasdig‘isiz.</p>
+      <div class="cards-2">
+        <article class="card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+          </div>
+          <h3 data-i="prob1t">Muammo</h3>
+          <p data-i="prob1p">Har bir pullik API odamni kutadi: karta, hisob, 402 xato. Avtonom agent shu yerda to‘xtaydi. Internet agentlar iqtisodiyoti uchun yopiq.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/></svg>
+          </div>
+          <h3 data-i="prob2t">Atlasa yechimi</h3>
+          <p data-i="prob2p">Tasdiqlangan agent identifikasi + oldindan berilgan mandat. Agent 402 ni ko‘radi, mikroto‘lovni imzolaydi, ma’lumotni oladi. Inson loopda yo‘q.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="demo">
+      <h2 class="sec-title" data-i="demoTitle">Jonli mahsulot demosi</h2>
+      <p class="sec-sub" data-i="demoSub">Bu animatsiya emas. Brauzer ichida Atlasa to‘lov dvigateli ishlaydi: so‘rov, 402, charge, qayta so‘rov.</p>
+      <div class="demo-grid">
+        <aside class="card">
+          <div class="agent-head">
+            <div class="icon" style="margin:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c1.2-3.2 3.5-4.8 6.5-4.8S16.8 15.8 18.5 19"/></svg>
+            </div>
+            <div>
+              <h2>Nimbus</h2>
+              <div class="role-tag" data-i="buyerRole">Xaridor AI agent</div>
+              <div class="addr">0x8f3a…b21</div>
+              <div class="verified">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6.2l2.6 2.6L10 3.4"/></svg>
+                <span data-i="verified">Tasdiqlangan</span>
+              </div>
+            </div>
+          </div>
+          <div class="balance" id="balanceBox">
+            <span data-i="avail">Mavjud balans</span>
+            <strong id="balance">12.40<em>USDC</em></strong>
+            <div class="spent" id="spentLine"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="runBtn" data-i="run">Agent o‘zi to‘lasin</button>
+            <button class="btn btn-ghost" id="breakBtn" data-i="breakCap">Noto‘g‘ri to‘lov: $50</button>
+            <button class="btn btn-ghost" id="resetBtn" data-i="reset">Demoni qayta o‘rnatish</button>
+          </div>
+        </aside>
+        <div class="card">
+          <h3 class="sec-title" style="font-size:22px" data-i="flowTitle">Nima bo‘lyapti</h3>
+          <p class="sec-sub" data-i="flowSub">Xaridor agent → Atlasa to‘lov → sotuvchi API. Odam aralashmaydi.</p>
+          <div class="pipeline">
+            <div class="actor" id="actBuyer"><b>Nimbus</b><span data-i="buyerRole">Xaridor AI agent</span></div>
+            <div class="arr" id="arr1">→</div>
+            <div class="actor" id="actPay"><b>Atlasa</b><span data-i="payRole">To‘lov qatlami</span></div>
+            <div class="arr" id="arr2">→</div>
+            <div class="actor" id="actSell"><b>Weather API</b><span data-i="sellRole">Sotuvchi xizmat</span></div>
+          </div>
+          <div class="now" id="nowSay" data-i="nowIdle">Tugmani bosing. Agent ob-havo so‘raydi va o‘zi to‘laydi.</div>
+          <div class="vsteps">
+            <div class="vstep" data-v="0">
+              <div class="n">1</div>
+              <div><b data-i="st1">Agent ma’lumot so‘raydi</b><div class="tiny">Weather API · $0.002</div></div>
+              <span class="pill" data-vpill> </span>
+            </div>
+            <div class="vstep" data-v="1">
+              <div class="n">2</div>
+              <div><b data-i="st2">Server: avval to‘lang</b><div class="tiny" data-i="st2d">To‘lov yo‘q — ma’lumot yopiq</div></div>
+              <span class="pill" data-vpill> </span>
+            </div>
+            <div class="vstep" data-v="2">
+              <div class="n">3</div>
+              <div><b data-i="st3">Atlasa 0.002 USDC to‘laydi</b><div class="tiny" data-i="st3d">Balans va limit tekshiriladi</div></div>
+              <span class="pill" data-vpill> </span>
+            </div>
+            <div class="vstep" data-v="3">
+              <div class="n">4</div>
+              <div><b data-i="st4">Ma’lumot ochiladi</b><div class="tiny" data-i="st4d">To‘lov o‘tdi — API javob beradi</div></div>
+              <span class="pill" data-vpill> </span>
+            </div>
+          </div>
+          <div class="result-box" id="resultBox">
+            <div class="tiny" data-i="gotData">Agent oldi</div>
+            <div class="big" id="resultBig">Toshkent · 34°C · ochiq osmon</div>
+            <div class="tiny" id="resultTiny"></div>
+          </div>
+          <div class="fail-box" id="failBox">
+            <div class="tiny">403</div>
+            <div class="big" data-i="blockedTitle">To‘lov bloklandi</div>
+            <div class="tiny" data-i="blockedWhy">Kunlik limit $5. $50 ruxsat etilmagan.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="ledger-head">
+        <h2 class="sec-title" data-i="ledTitle">Jonli tranzaksiya reestri</h2>
+        <span id="ledgerCount">2</span>
+      </div>
+      <div id="ledger"></div>
+    </section>
+
+    <section id="qanday">
+      <h2 class="sec-title" data-i="howTitle">Bu MVP qanday ishlaydi</h2>
+      <p class="sec-sub" data-i="howSub">Uch tomon: xaridor agent, Atlasa to‘lov, sotuvchi API. Tugma shu zanjirni ishga tushiradi.</p>
+      <div class="cards-3">
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.4-3.5 3.8-5 7-5s5.6 1.5 7 5"/></svg></div>
+          <h3 data-i="how1t">Xaridor</h3>
+          <p data-i="how1p">Nimbus — tasdiqlangan AI agent. Hamyonida 12.40 USDC bor. U ob-havo olmoqchi.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="11" rx="2"/><path d="M8 7V6a4 4 0 018 0v1"/></svg></div>
+          <h3 data-i="how2t">Atlasa</h3>
+          <p data-i="how2p">Agent o‘zi to‘lay olmaydigan joyda Atlasa kiradi: 0.002 USDC yechadi. $50 kelsa — blok.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M13 6l7 6-7 6"/></svg></div>
+          <h3 data-i="how3t">Sotuvchi</h3>
+          <p data-i="how3p">Weather API avval to‘lov so‘raydi. Pul o‘tgach Toshkent ob-havosini beradi.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <div>ATLASA · <span data-i="footTag">AI agent iqtisodiyoti uchun moliya</span></div>
+      <div data-i="footHack">AI Agent Economy Hackathon · 2026</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var PRICE = 0.002;
+      var DAILY_CAP = 5;
+      var START = 12.4;
+      var MERCHANT = "weather-data-api";
+
+      var I18N = {
+        uz: {
+          live: "JONLI DEMO", navProblem: "Muammo", navDemo: "Jonli demo", navHow: "Qanday ishlaydi",
+          heroTitle: "AI agentlar o‘z-o‘zidan to‘lov qila oladigan moliyaviy infratuzilma.",
+          heroLead: "Atlasa agentlarga identifikatsiya va barqarorcoin mikroto‘lov beradi — API, ma’lumot va xizmatlar uchun inson aralashuvisiz, soniyada.",
+          ctaDemo: "60 soniyalik demoni ko‘rish", ctaHow: "MVP qanday ishlaydi",
+          kpi1: "Minimal to‘lov", kpi2: "Hisob-kitob vaqti", kpi3: "Kunlik limit (demo)", kpi4: "Hisob valyutasi",
+          probTitle: "Nima uchun hozir?", probSub: "Agentlar allaqachon API chaqiradi. Ular hali ham to‘lov qila olmaydi — karta, login va inson tasdig‘isiz.",
+          prob1t: "Muammo", prob1p: "Har bir pullik API odamni kutadi: karta, hisob, 402 xato. Avtonom agent shu yerda to‘xtaydi. Internet agentlar iqtisodiyoti uchun yopiq.",
+          prob2t: "Atlasa yechimi", prob2p: "Tasdiqlangan agent identifikasi + oldindan berilgan mandat. Agent 402 ni ko‘radi, mikroto‘lovni imzolaydi, ma’lumotni oladi. Inson loopda yo‘q.",
+          demoTitle: "Jonli demo",
+          demoSub: "Haqiqiy to‘lov zanjiri, lekin shu sahifada. Hakam 4 qadamni ko‘radi.",
+          verified: "Tasdiqlangan", avail: "Mavjud balans",
+          run: "Agent o‘zi to‘lasin", running: "To‘lov ketmoqda…", reset: "Qayta boshlash",
+          breakCap: "Noto‘g‘ri to‘lov: $50",
+          flowTitle: "Nima bo‘lyapti",
+          flowSub: "Xaridor agent → Atlasa to‘lov → sotuvchi API. Odam aralashmaydi.",
+          buyerRole: "Xaridor AI agent", payRole: "To‘lov qatlami", sellRole: "Sotuvchi xizmat",
+          nowIdle: "Tugmani bosing. Agent ob-havo so‘raydi va o‘zi to‘laydi.",
+          now1: "Nimbus ob-havo so‘rayapti…",
+          now2: "Weather API: avval 0.002 USDC to‘lang.",
+          now3: "Atlasa to‘ladi. Balans yangilandi.",
+          now4: "Ma’lumot keldi. Agent ishini davom ettiradi.",
+          nowFail: "Atlasa $50 ni rad etdi — kunlik limit $5.",
+          st1: "Agent ma’lumot so‘raydi", st2: "Server: avval to‘lang",
+          st2d: "To‘lov yo‘q — ma’lumot yopiq",
+          st3: "Atlasa 0.002 USDC to‘laydi", st3d: "Balans va limit tekshiriladi",
+          st4: "Ma’lumot ochiladi", st4d: "To‘lov o‘tdi — API javob beradi",
+          gotData: "Agent oldi",
+          blockedTitle: "To‘lov bloklandi",
+          blockedWhy: "Kunlik limit $5. $50 ruxsat etilmagan.",
+          ledTitle: "To‘lovlar", settled: "Yakunlandi", blocked: "Bloklandi",
+          noteWeather: "Weather Data API", noteSearch: "Qidiruv indeksi API", noteGeo: "Geokodlash",
+          spent: "Bugun sarflandi",
+          howTitle: "Bu MVP qanday ishlaydi",
+          howSub: "Uch tomon: xaridor agent, Atlasa to‘lov, sotuvchi API. Tugma shu zanjirni ishga tushiradi.",
+          how1t: "Xaridor",
+          how1p: "Nimbus — tasdiqlangan AI agent. Hamyonida 12.40 USDC bor. U ob-havo olmoqchi.",
+          how2t: "Atlasa",
+          how2p: "Agent o‘zi to‘lay olmaydigan joyda Atlasa kiradi: 0.002 USDC yechadi. $50 kelsa — blok.",
+          how3t: "Sotuvchi",
+          how3p: "Weather API avval to‘lov so‘raydi. Pul o‘tgach Toshkent ob-havosini beradi.",
+          footTag: "AI agent iqtisodiyoti uchun moliya",
+          footHack: "AI Agent Economy Hackathon · 2026"
+        },
+        en: {
+          live: "LIVE DEMO", navProblem: "Problem", navDemo: "Live demo", navHow: "How it works",
+          heroTitle: "Financial infrastructure so AI agents can pay for themselves.",
+          heroLead: "Atlasa gives autonomous agents verified identity and instant stablecoin micropayments — so they can buy APIs, data, and services with no human in the loop.",
+          ctaDemo: "Watch the 60-second demo", ctaHow: "How this MVP works",
+          kpi1: "Minimum payment", kpi2: "Settlement time", kpi3: "Daily cap (demo)", kpi4: "Settlement rail",
+          probTitle: "Why now?", probSub: "Agents already call APIs. They still cannot pay — not without a card, a login, and a person.",
+          prob1t: "The problem", prob1p: "Every paid API waits for a human: card, account, 402 error. The autonomous agent stops there. The internet is closed to the agent economy.",
+          prob2t: "The Atlasa answer", prob2p: "Verified agent identity plus a pre-issued spending mandate. The agent sees 402, signs a micropayment, and receives the data. No human in the loop.",
+          demoTitle: "Live demo",
+          demoSub: "A real payment chain, on this page. Judges see four steps.",
+          verified: "Verified", avail: "Available balance",
+          run: "Let the agent pay", running: "Paying…", reset: "Start over",
+          breakCap: "Bad payment: $50",
+          flowTitle: "What is happening",
+          flowSub: "Buyer agent → Atlasa payment → seller API. No human in the loop.",
+          buyerRole: "Buyer AI agent", payRole: "Payment layer", sellRole: "Seller service",
+          nowIdle: "Press the button. The agent asks for weather and pays itself.",
+          now1: "Nimbus is asking for the weather…",
+          now2: "Weather API: pay 0.002 USDC first.",
+          now3: "Atlasa paid. Balance updated.",
+          now4: "Data arrived. The agent continues its task.",
+          nowFail: "Atlasa rejected $50 — daily cap is $5.",
+          st1: "Agent asks for data", st2: "Server: pay first",
+          st2d: "No payment — data stays locked",
+          st3: "Atlasa pays 0.002 USDC", st3d: "Balance and cap are checked",
+          st4: "Data unlocks", st4d: "Payment cleared — API replies",
+          gotData: "The agent received",
+          blockedTitle: "Payment blocked",
+          blockedWhy: "Daily cap is $5. $50 is not allowed.",
+          ledTitle: "Payments", settled: "Settled", blocked: "Blocked",
+          noteWeather: "Weather Data API", noteSearch: "Search index API", noteGeo: "Geocoding lookup",
+          spent: "Spent today",
+          howTitle: "How this MVP works",
+          howSub: "Three sides: buyer agent, Atlasa payment, seller API. The button runs that chain.",
+          how1t: "Buyer",
+          how1p: "Nimbus is a verified AI agent with 12.40 USDC. It wants the weather.",
+          how2t: "Atlasa",
+          how2p: "When the agent cannot pay by itself, Atlasa deducts 0.002 USDC. A $50 try is blocked.",
+          how3t: "Seller",
+          how3p: "Weather API asks for payment first. After it clears, Tashkent weather is returned.",
+          footTag: "Finance for the AI agent economy",
+          footHack: "AI Agent Economy Hackathon · 2026"
+        }
+      };
+
+      var lang = "uz";
+      var runBtn = document.getElementById("runBtn");
+      var breakBtn = document.getElementById("breakBtn");
+      var resetBtn = document.getElementById("resetBtn");
+      var balanceEl = document.getElementById("balance");
+      var balanceBox = document.getElementById("balanceBox");
+      var spentLine = document.getElementById("spentLine");
+      var resultBox = document.getElementById("resultBox");
+      var failBox = document.getElementById("failBox");
+      var nowSay = document.getElementById("nowSay");
+      var resultTiny = document.getElementById("resultTiny");
+      var vsteps = Array.prototype.slice.call(document.querySelectorAll(".vstep"));
+      var ledgerEl = document.getElementById("ledger");
+      var ledgerCount = document.getElementById("ledgerCount");
+      var busy = false;
+      var receipts = {};
+
+      var wallet = { balance: START, spentToday: 0.014, verified: true };
+      var txs = [
+        { t: "14:02:11", agent: "Nimbus", amount: 0.01, noteKey: "noteSearch", status: "SETTLED" },
+        { t: "14:07:44", agent: "Nimbus", amount: 0.004, noteKey: "noteGeo", status: "SETTLED" }
+      ];
+
+      function t(k) { return I18N[lang][k]; }
+      function money(n) {
+        var s = Number(n).toFixed(3);
+        return s.endsWith("0") ? Number(n).toFixed(2) : s;
+      }
+      function round3(n) { return Math.round(n * 1000) / 1000; }
+      function nowStamp() {
+        return new Date().toLocaleTimeString("en-GB", { hour12: false });
+      }
+      function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      function rid() { return "atx_" + Math.random().toString(16).slice(2, 10); }
+
+      function weatherApi(req) {
+        var paid = req && req.receipt && receipts[req.receipt] && receipts[req.receipt].merchant === MERCHANT;
+        if (!paid) {
+          return {
+            status: 402,
+            error: "Payment Required",
+            challenge: { amount: PRICE, currency: "USDC", merchant: MERCHANT, path: "/v1/forecast" }
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            service: "Weather Data API",
+            city: "Tashkent",
+            temp_c: 34.2,
+            condition: "clear",
+            wind_kmh: 12,
+            receipt: req.receipt
+          }
+        };
+      }
+
+      function atlasaCharge(amount, merchant, noteKey) {
+        if (!wallet.verified) {
+          return { ok: false, status: 403, error: "UNVERIFIED_AGENT" };
+        }
+        if (amount > DAILY_CAP) {
+          return {
+            ok: false, status: 403, error: "BLOCKED_BY_GUARDRAIL",
+            message: amount + " USDC > daily cap " + DAILY_CAP + " USDC"
+          };
+        }
+        if (wallet.spentToday + amount > DAILY_CAP) {
+          return {
+            ok: false, status: 403, error: "BLOCKED_BY_GUARDRAIL",
+            message: "daily remaining " + money(DAILY_CAP - wallet.spentToday)
+          };
+        }
+        if (amount > wallet.balance) {
+          return { ok: false, status: 403, error: "INSUFFICIENT_FUNDS" };
+        }
+        wallet.balance = round3(wallet.balance - amount);
+        wallet.spentToday = round3(wallet.spentToday + amount);
+        var id = rid();
+        receipts[id] = { amount: amount, merchant: merchant };
+        txs.unshift({
+          t: nowStamp(), agent: "Nimbus", amount: amount, noteKey: noteKey, status: "SETTLED", id: id
+        });
+        return { ok: true, status: 200, receipt: id, amountCharged: amount, balance: wallet.balance };
+      }
+
+      function renderWallet(flash) {
+        balanceEl.innerHTML = money(wallet.balance) + "<em>USDC</em>";
+        spentLine.textContent = t("spent") + ": " + money(wallet.spentToday) + " / " + money(DAILY_CAP) + " USDC";
+        if (flash) {
+          balanceBox.classList.add("flash");
+          setTimeout(function () { balanceBox.classList.remove("flash"); }, 800);
+        }
+      }
+      function renderLedger() {
+        ledgerEl.innerHTML = txs.map(function (row) {
+          var ok = row.status === "SETTLED";
+          return '<div class="tx"><time>' + row.t + "</time>" +
+            '<div class="who">Nimbus · ' + t(row.noteKey) + "</div>" +
+            '<div class="amt">' + (ok ? "−" : "") + money(row.amount) + " USDC</div>" +
+            '<span class="pill ' + (ok ? "ok" : "err") + '">' + (ok ? t("settled") : t("blocked")) + "</span></div>";
+        }).join("");
+        var n = txs.filter(function (x) { return x.status === "SETTLED"; }).length;
+        ledgerCount.textContent = n + " · " + t("settled");
+      }
+      function say(key) { nowSay.textContent = t(key); }
+      function actors(map) {
+        ["actBuyer", "actPay", "actSell"].forEach(function (id) {
+          document.getElementById(id).className = "actor" + (map[id] ? " " + map[id] : "");
+        });
+        document.getElementById("arr1").className = "arr" + (map.arr1 ? " on" : "");
+        document.getElementById("arr2").className = "arr" + (map.arr2 ? " on" : "");
+      }
+      function resetVisual() {
+        vsteps.forEach(function (el) {
+          el.className = "vstep";
+          var p = el.querySelector("[data-vpill]");
+          p.className = "pill";
+          p.textContent = "";
+        });
+        resultBox.classList.remove("show");
+        failBox.classList.remove("show");
+        actors({});
+        say("nowIdle");
+      }
+      function stepOn(i, pill, klass) {
+        var el = vsteps[i];
+        el.className = "vstep on";
+        var p = el.querySelector("[data-vpill]");
+        p.textContent = pill;
+        p.className = "pill " + (klass || "pay");
+      }
+      function stepDone(i, pill) {
+        var el = vsteps[i];
+        el.className = "vstep done";
+        var p = el.querySelector("[data-vpill]");
+        p.textContent = pill;
+        p.className = "pill ok";
+      }
+      function stepBad(i, pill) {
+        var el = vsteps[i];
+        el.className = "vstep bad";
+        var p = el.querySelector("[data-vpill]");
+        p.textContent = pill;
+        p.className = "pill err";
+      }
+
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-i]").forEach(function (el) {
+          var k = el.getAttribute("data-i");
+          if (I18N[lang][k]) el.textContent = I18N[lang][k];
+        });
+        document.getElementById("btnUz").className = lang === "uz" ? "on" : "";
+        document.getElementById("btnEn").className = lang === "en" ? "on" : "";
+        if (!busy) {
+          runBtn.textContent = t("run");
+          breakBtn.textContent = t("breakCap");
+          resetBtn.textContent = t("reset");
+        }
+        if (!busy && !resultBox.classList.contains("show") && !failBox.classList.contains("show")) {
+          say("nowIdle");
+        }
+        renderWallet(false);
+        renderLedger();
+      }
+
+      function setBusy(v) {
+        busy = v;
+        runBtn.disabled = v;
+        breakBtn.disabled = v;
+        runBtn.textContent = v ? t("running") : t("run");
+      }
+
+      async function agentCallWeather() {
+        if (busy) return;
+        setBusy(true);
+        resetVisual();
+        say("now1");
+        actors({ actBuyer: "on", arr1: true, actSell: "on" });
+        stepOn(0, "…", "pay");
+        await wait(700);
+        var first = weatherApi({ receipt: null });
+        stepDone(0, "OK");
+        stepOn(1, String(first.status), "err");
+        say("now2");
+        actors({ actBuyer: "on", actSell: "on", arr1: true });
+        await wait(800);
+        stepDone(1, "402");
+        stepOn(2, "…", "wait");
+        actors({ actBuyer: "on", actPay: "on", actSell: "on", arr1: true, arr2: true });
+        say("now3");
+        await wait(500);
+        var pay = atlasaCharge(PRICE, MERCHANT, "noteWeather");
+        renderWallet(true);
+        renderLedger();
+        if (!pay.ok) {
+          stepBad(2, "403");
+          say("nowFail");
+          failBox.classList.add("show");
+          actors({ actPay: "bad" });
+          setBusy(false);
+          return;
+        }
+        stepDone(2, money(pay.amountCharged) + " USDC");
+        stepOn(3, "…", "pay");
+        await wait(650);
+        var second = weatherApi({ receipt: pay.receipt });
+        stepDone(3, String(second.status));
+        actors({ actBuyer: "ok", actPay: "ok", actSell: "ok", arr1: true, arr2: true });
+        say("now4");
+        resultTiny.textContent = money(pay.amountCharged) + " USDC · " + pay.receipt;
+        resultBox.classList.add("show");
+        setBusy(false);
+      }
+
+      async function tryBreakCap() {
+        if (busy) return;
+        setBusy(true);
+        resetVisual();
+        say("now3");
+        actors({ actBuyer: "on", actPay: "on", arr1: true });
+        stepOn(2, "$50", "wait");
+        await wait(500);
+        var pay = atlasaCharge(50, MERCHANT, "noteWeather");
+        renderWallet(false);
+        if (!pay.ok) {
+          txs.unshift({
+            t: nowStamp(), agent: "Nimbus", amount: 50, noteKey: "noteWeather", status: "BLOCKED"
+          });
+          renderLedger();
+          stepBad(2, "403");
+          actors({ actPay: "bad", actBuyer: "on" });
+          say("nowFail");
+          failBox.classList.add("show");
+        }
+        setBusy(false);
+      }
+
+      function reset() {
+        receipts = {};
+        wallet = { balance: START, spentToday: 0.014, verified: true };
+        txs = [
+          { t: "14:02:11", agent: "Nimbus", amount: 0.01, noteKey: "noteSearch", status: "SETTLED" },
+          { t: "14:07:44", agent: "Nimbus", amount: 0.004, noteKey: "noteGeo", status: "SETTLED" }
+        ];
+        resetVisual();
+        renderWallet(false);
+        renderLedger();
+        setBusy(false);
+      }
+
+      document.getElementById("btnUz").onclick = function () { lang = "uz"; applyLang(); };
+      document.getElementById("btnEn").onclick = function () { lang = "en"; applyLang(); };
+      runBtn.addEventListener("click", agentCallWeather);
+      breakBtn.addEventListener("click", tryBreakCap);
+      resetBtn.addEventListener("click", reset);
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
